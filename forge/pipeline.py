@@ -57,10 +57,10 @@ def process_document(path: Path, *, run_id: str, agent: AgentSpec, policy: Polic
         system_flag(executor, "PHI could not be fully removed; letter not sent to the model.")
     else:
         # 2b. agent run through the gateway
-        gateway = ModelGateway(agent, run_id=run_id, correlation_id=correlation_id,
-                               document_id=document_id, phi_values=vault.values_for(correlation_id),
-                               provider=provider, model=model)
         try:
+            gateway = ModelGateway(agent, run_id=run_id, correlation_id=correlation_id,
+                                   document_id=document_id, phi_values=vault.values_for(correlation_id),
+                                   provider=provider, model=model)
             run_agent(gateway, executor, document_id, tok.text)
         except BudgetExceeded as e:
             status, stop_reason = "budget_exceeded", str(e)

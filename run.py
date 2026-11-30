@@ -7,6 +7,7 @@
 from __future__ import annotations
 import argparse
 import json
+import os
 import sys
 import time
 import uuid
@@ -47,6 +48,14 @@ def main(argv=None) -> int:
 
     provider = args.provider or settings.LLM_PROVIDER
     model = args.model or settings.LLM_MODEL
+    needed = {"openai_compat": ["OPENAI_COMPAT_API_KEY", "OPENAI_COMPAT_BASE_URL"],
+              "anthropic": ["ANTHROPIC_API_KEY"]}.get(provider, [])
+    missing = [k for k in needed if not os.getenv(k, "").strip() or "PASTE" in os.getenv(k, "")]
+    if missing:
+        print(f"CONFIG ERROR: {', '.join(missing)} not set in .env (provider={provider}).\n"
+              f"Fix .env, or run without a key: python run.py --input {args.input} --provider mock",
+              file=sys.stderr)
+        return 2
     policy, sops, vault = PolicyEngine(), SOPIndex(), Vault()
     audit("run_started", run_id=run_id, correlation_id=None, agent=agent.name, provider=provider,
           model=model, documents=len(files), phi_ner=ner_status(),
