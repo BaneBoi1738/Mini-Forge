@@ -48,6 +48,8 @@ def main(argv=None) -> int:
 
     provider = args.provider or settings.LLM_PROVIDER
     model = args.model or settings.LLM_MODEL
+    if provider == "mock":
+        model = "mock-triage-v1"   # the banner should show what actually runs
     needed = {"openai_compat": ["OPENAI_COMPAT_API_KEY", "OPENAI_COMPAT_BASE_URL"],
               "anthropic": ["ANTHROPIC_API_KEY"]}.get(provider, [])
     missing = [k for k in needed if not os.getenv(k, "").strip() or "PASTE" in os.getenv(k, "")]
