@@ -68,3 +68,21 @@ def test_residual_check_catches_leftover_value_without_printing_it():
 def test_tokens_have_expected_shape():
     t = tokenize((ROOT / "documents" / "DOC-003.txt").read_text())
     assert all(TOKEN_RE.fullmatch(tok) for tok in t.mapping)
+
+
+@pytest.mark.parametrize("label", ["Member", "Member Name", "Policyholder", "Subscriber",
+                                   "Guarantor", "Insured", "Cardholder", "Recipient", "Full Name"])
+def test_bare_name_labels_caught_without_ner(monkeypatch, label):
+    """Found in mock-interview prep: 'Member: Ravi Menon' leaked when NER was off."""
+    monkeypatch.setenv("PHI_NER", "off")
+    raw = (f"{label}: Ravi Menon\nMember ID: SHI-7781203\nClaim #: 88123009\n"
+           "We could not find prior approval for Ravi Menon's procedure.")
+    t = tokenize(raw)
+    assert "Ravi" not in t.text and "Menon" not in t.text, t.text
+    assert t.safe, t.residual
+
+
+def test_member_id_label_is_not_mistaken_for_a_name(monkeypatch):
+    monkeypatch.setenv("PHI_NER", "off")
+    t = tokenize("Patient: Ravi Menon\nMember ID: SHI-7781203")
+    assert t.fields["member_id"] and t.mapping[t.fields["member_id"]][1] == "SHI-7781203"

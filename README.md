@@ -52,7 +52,7 @@ If the model you use isn't in `config/pricing.yaml`, add its price per 1M tokens
 python run.py --input documents/          # batch: all 12 letters, unattended
 python eval.py                            # accuracy, denials, cost, PHI leak scan
 python redteam.py                         # fire 9 attacks at the guardrails, all must be blocked
-python -m pytest -q                       # 52 tests
+python -m pytest -q                       # 62 tests
 
 # bonus
 python revoke.py --document DOC-004       # consent revocation: destroy vault rows, prove tokens dead
@@ -281,6 +281,7 @@ PHI leaks (audit log)     : 0
 10. **Model name 404.** `gemini-2.5-flash` was still listed by the models endpoint but returned 404 on use. I switched to a current Flash model and added its price to `pricing.yaml`.
 11. **Key pasted into the wrong file.** I first put the Gemini key into `.env.example` through GitHub's web editor. GitHub push protection blocked it. I cancelled, rotated the key, and kept it only in the local, git-ignored `.env`. Lesson: secrets live only in `.env`, never in tracked files.
 12. **A second virtualenv** (`.venv-1`) appeared, and packages went into the wrong one. `.gitignore` now ignores `.venv*/`.
+13. **Bare `Member:` label leaked a name without NER.** While rehearsing on a new letter (`Member: Ravi Menon`), regex-only mode (no Presidio) didn't treat a bare `Member:` label as a name, so the name would have reached the model. The residual check didn't catch it because a member ID was present. Fixed by widening the name labels (Member, Policyholder, Cardholder, Guarantor, Dependent, Recipient, Client, Full name) and adding regression tests that run with NER switched off. Lesson: test every safety layer on its own, not only the full stack.
 
 **Total time spent:** about 6 hours. Roughly 1.5 h on day 1 (brief, kick-off, reviewing the build) and roughly 4.5 h on day 2 (local setup, real-model runs and debugging, GitHub, review, recording).
 
@@ -294,5 +295,5 @@ forge/  phi.py vault.py gateway.py llm_backends.py catalogue.py policy.py
         sop_index.py tools.py agent.py pipeline.py audit.py settings.py
 config/ agents.yaml policies.yaml pricing.yaml
 documents/  sops/  labels.json      (data pack, unchanged)
-tests/      52 tests
+tests/      62 tests
 ```

@@ -38,8 +38,11 @@ TOKEN_RE = re.compile(r"<([A-Z_]+)_([0-9a-f]{6})>")
 
 # ---- labelled fields -------------------------------------------------------
 LABELS = {
-    PATIENT_NAME: r"patient(?:'s)?(?:\s+full)?(?:\s+name)?|member\s+name|subscriber(?:\s+name)?|"
-                  r"insured(?:\s+name)?|beneficiary(?:\s+name)?|enrollee(?:\s+name)?|name",
+    PATIENT_NAME: r"patient(?:'s)?(?:\s+full)?(?:\s+name)?|member(?:'s)?(?:\s+name)?|subscriber(?:\s+name)?|"
+                  r"insured(?:\s+name)?|beneficiary(?:\s+name)?|enrollee(?:\s+name)?|"
+                  r"policy\s*holder(?:\s+name)?|card\s*holder(?:\s+name)?|guarantor(?:\s+name)?|"
+                  r"dependent(?:\s+name)?|recipient(?:\s+name)?|client(?:\s+name)?|"
+                  r"(?:full\s+|legal\s+)?name",
     DATE_OF_BIRTH: r"date\s+of\s+birth|birth\s*date|d\.?o\.?b\.?",
     MEMBER_ID: r"member\s*(?:id|#|number|no\.?)|subscriber\s*(?:id|#|number|no\.?)|"
                r"policy\s*(?:id|#|number|no\.?)|insurance\s*id|medicaid\s*(?:id|#)|"
