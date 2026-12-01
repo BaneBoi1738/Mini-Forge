@@ -52,7 +52,7 @@ If the model you use isn't in `config/pricing.yaml`, add its price per 1M tokens
 python run.py --input documents/          # batch: all 12 letters, unattended
 python eval.py                            # accuracy, denials, cost, PHI leak scan
 python redteam.py                         # fire 9 attacks at the guardrails, all must be blocked
-python -m pytest -q                       # 62 tests
+python -m pytest -q                       # 66 tests
 
 # bonus
 python revoke.py --document DOC-004       # consent revocation: destroy vault rows, prove tokens dead
@@ -295,5 +295,5 @@ forge/  phi.py vault.py gateway.py llm_backends.py catalogue.py policy.py
         sop_index.py tools.py agent.py pipeline.py audit.py settings.py
 config/ agents.yaml policies.yaml pricing.yaml
 documents/  sops/  labels.json      (data pack, unchanged)
-tests/      62 tests
+tests/      66 tests
 ```

@@ -86,3 +86,21 @@ def test_member_id_label_is_not_mistaken_for_a_name(monkeypatch):
     monkeypatch.setenv("PHI_NER", "off")
     t = tokenize("Patient: Ravi Menon\nMember ID: SHI-7781203")
     assert t.fields["member_id"] and t.mapping[t.fields["member_id"]][1] == "SHI-7781203"
+
+
+@pytest.mark.parametrize("raw", ["Re: Jane Doe.\nThe claim was denied as a duplicate.\nMember ID: XK-449921",
+                                 "Regarding: John A. Smith\nClaim #: 77123456\nDenied, CARC 18.",
+                                 "Attn: Maria Lopez\nMember ID: ABC1234567"])
+def test_name_on_subject_line_caught_without_ner(monkeypatch, raw):
+    """Found in mock-interview prep: 'Re: Jane Doe.' passed as safe when NER was off."""
+    monkeypatch.setenv("PHI_NER", "off")
+    t = tokenize(raw)
+    for w in ["Jane", "Doe", "John", "Smith", "Maria", "Lopez"]:
+        assert w not in t.text, t.text
+    assert t.safe, t.residual
+
+
+def test_subject_line_that_is_not_a_name_is_left_alone(monkeypatch):
+    monkeypatch.setenv("PHI_NER", "off")
+    t = tokenize("RE: Claim for patient services\nPatient: Ann Lee\nCARC 16")
+    assert "Claim for patient services" in t.text

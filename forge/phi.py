@@ -88,6 +88,9 @@ PROSE_NAME_PATTERNS = [
     re.compile(rf"\b(?:patient|member|subscriber|beneficiary|enrollee|insured)\s+"
                rf"(?P<name>{_NAME_WORD}\s+{_NAME_WORD}(?:\s+{_NAME_WORD})?)"),
     re.compile(rf"(?P<name>{_NAME_WORD}(?:\s+{_NAME_WORD}){{1,3}}),?\s+(?:born|DOB|d\.o\.b\.|date of birth)\b"),
+    # a subject line that is just a person's name: "Re: Jane Doe." / "Regarding: John A. Smith"
+    re.compile(rf"(?m)^\s*(?:[Rr][Ee]|[Rr]egarding|REGARDING|[Aa]ttn|[Aa]ttention|[Ss]ubject)\s*:\s*"
+               rf"(?P<name>{_NAME_WORD}(?:\s+(?:[A-Z]\.\s+)?{_NAME_WORD}){{1,3}})\s*(?:[.,;]|$)"),
 ]
 # words that may appear inside a name match but are not identifying on their own
 NAME_STOPWORDS = {"test", "patient", "member", "the", "and", "our", "your", "this", "that",
